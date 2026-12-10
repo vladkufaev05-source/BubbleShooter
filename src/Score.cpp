@@ -1,0 +1,15 @@
+#include "Score.h"
+
+Score::Score() : currentScore(0) {}
+
+void Score::AddPoints(int matchedCount, int floatingCount) {
+    currentScore += (10 * matchedCount) + (20 * floatingCount);
+}
+
+int Score::GetCurrentScore() const {
+    return currentScore;
+}
+
+void Score::Reset() {
+    currentScore = 0;
+}
