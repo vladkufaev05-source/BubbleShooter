@@ -1,42 +1,29 @@
 #include "Board.h"
 
-Board::Board() {
-    Clear();
-}
+Board::Board() { Clear(); }
 
 bool Board::IsValidCoordinate(int row, int col) const {
     return row >= 0 && row < ROWS && col >= 0 && col < COLS;
 }
 
 void Board::Clear() {
-    for (int row = 0; row < ROWS; ++row) {
-        for (int col = 0; col < COLS; ++col) {
-            grid[row][col] = BallColor::EMPTY;
-        }
-    }
+    for (int r = 0; r < ROWS; ++r)
+        for (int c = 0; c < COLS; ++c)
+            grid[r][c] = BallColor::EMPTY;
 }
 
 BallColor Board::GetCell(int row, int col) const {
-    if (IsValidCoordinate(row, col)) {
-        return grid[row][col];
-    }
+    if (IsValidCoordinate(row, col)) return grid[row][col];
     return BallColor::INVALID;
 }
 
 bool Board::SetCell(int row, int col, BallColor color) {
-    if (!IsValidCoordinate(row, col)) {
-        return false;
-    }
-
-    if (color != BallColor::EMPTY && 
-        color != BallColor::RED && 
-        color != BallColor::BLUE && 
-        color != BallColor::GREEN && 
-        color != BallColor::YELLOW && 
-        color != BallColor::PURPLE) {
+    if (!IsValidCoordinate(row, col)) return false;
+    if (color != BallColor::EMPTY && color != BallColor::RED && 
+        color != BallColor::BLUE && color != BallColor::GREEN && 
+        color != BallColor::YELLOW && color != BallColor::PURPLE) {
         return false; 
     }
-
     grid[row][col] = color;
     return true;
 }
@@ -49,8 +36,7 @@ void Board::Initialize(int rowsToFill) {
 
     for (int row = 0; row < rowsToFill && row < ROWS; ++row) {
         for (int col = 0; col < COLS; ++col) {
-            BallColor randomColor = static_cast<BallColor>(colorDist(gen));
-            grid[row][col] = randomColor;
+            grid[row][col] = static_cast<BallColor>(colorDist(gen));
         }
     }
 }
@@ -61,11 +47,8 @@ void Board::Draw() const {
     std::cout << "-\n";
 
     for (int row = 0; row < ROWS; ++row) {
-        if (row % 2 != 0) {
-            std::cout << " ";
-        }
+        if (row % 2 != 0) std::cout << " ";
         std::cout << "|";
-
         for (int col = 0; col < COLS; ++col) {
             char symbol = '.';
             switch (grid[row][col]) {
@@ -80,8 +63,124 @@ void Board::Draw() const {
         }
         std::cout << "|\n";
     }
-
     std::cout << "  ";
     for (int col = 0; col < COLS; ++col) std::cout << "--";
     std::cout << "-\n";
+}
+
+NeighborList Board::GetNeighbors(int row, int col) const {
+    NeighborList neighbors;
+    neighbors.count = 0;
+    if (!IsValidCoordinate(row, col)) return neighbors;
+    int offsetsEven[6][2] = { {-1,-1}, {-1, 0}, {0,-1}, {0, 1}, {1,-1}, {1, 0} };
+    int offsetsOdd[6][2]  = { {-1, 0}, {-1, 1}, {0,-1}, {0, 1}, {1, 0}, {1, 1} };
+
+    for (int i = 0; i < 6; ++i) {
+        int dRow = (row % 2 == 0) ? offsetsEven[i][0] : offsetsOdd[i][0];
+        int dCol = (row % 2 == 0) ? offsetsEven[i][1] : offsetsOdd[i][1];
+        int nRow = row + dRow;
+        int nCol = col + dCol;
+        if (IsValidCoordinate(nRow, nCol)) {
+            neighbors.points[neighbors.count].row = nRow;
+            neighbors.points[neighbors.count].col = nCol;
+            neighbors.count++;
+        }
+    }
+    return neighbors;
+}
+
+PointList Board::FindMatches(int startRow, int startCol) const {
+    PointList matches;
+    matches.count = 0;
+    
+    if (!IsValidCoordinate(startRow, startCol) || grid[startRow][startCol] == BallColor::EMPTY) {
+        return matches;
+    }
+
+    BallColor targetColor = grid[startRow][startCol];
+    bool visited[ROWS][COLS] = { false };
+    Point queue[ROWS * COLS];
+    int head = 0;
+    int tail = 0;
+    queue[tail] = {startRow, startCol};
+    tail++;
+    visited[startRow][startCol] = true;
+
+    while (head < tail) {
+        Point current = queue[head];
+        head++;
+        matches.points[matches.count] = current;
+        matches.count++;
+        NeighborList neighbors = GetNeighbors(current.row, current.col);
+        for (int i = 0; i < neighbors.count; ++i) {
+            Point n = neighbors.points[i];
+            if (!visited[n.row][n.col] && grid[n.row][n.col] == targetColor) {
+                visited[n.row][n.col] = true;
+                queue[tail] = n;
+                tail++;
+            }
+        }
+    }
+    return matches;
+}
+
+int Board::RemoveGroup(const PointList& group) {
+    if (group.count < 3) return 0;
+
+    for (int i = 0; i < group.count; ++i) {
+        grid[group.points[i].row][group.points[i].col] = BallColor::EMPTY;
+    }
+    return group.count;
+}
+
+int Board::DropFloatingBalls() {
+    bool connected[ROWS][COLS] = { false };
+    Point queue[ROWS * COLS];
+    int head = 0;
+    int tail = 0;
+
+    for (int col = 0; col < COLS; ++col) {
+        if (grid[0][col] != BallColor::EMPTY) {
+            queue[tail] = {0, col};
+            tail++;
+            connected[0][col] = true;
+        }
+    }
+
+    while (head < tail) {
+        Point current = queue[head];
+        head++;
+        NeighborList neighbors = GetNeighbors(current.row, current.col);
+        for (int i = 0; i < neighbors.count; ++i) {
+            Point n = neighbors.points[i];
+            if (!connected[n.row][n.col] && grid[n.row][n.col] != BallColor::EMPTY) {
+                connected[n.row][n.col] = true;
+                queue[tail] = n;
+                tail++;
+            }
+        }
+    }
+
+    int dropped = 0;
+    for (int r = 0; r < ROWS; ++r) {
+        for (int c = 0; c < COLS; ++c) {
+            if (grid[r][c] != BallColor::EMPTY && !connected[r][c]) {
+                grid[r][c] = BallColor::EMPTY;
+                dropped++;
+            }
+        }
+    }
+    return dropped;
+}
+
+void Board::HandlePlacedBall(int row, int col, Score& score) {
+    if (!IsValidCoordinate(row, col) || grid[row][col] == BallColor::EMPTY) return;
+    int matchedCount = 0;
+    int droppedCount = 0;
+    PointList matches = FindMatches(row, col);
+    if (matches.count >= 3) {
+        matchedCount = RemoveGroup(matches);
+        droppedCount = DropFloatingBalls();
+    }
+    score.AddPoints(matchedCount, droppedCount);
 }

@@ -6,7 +6,7 @@ private:
 
 public:
     Score();
-    void AddPoints(int matchedCount, int floatingCount);
+    void AddPoints(int matchedCount, int droppedCount);
     int GetCurrentScore() const;
     void Reset();
 };
