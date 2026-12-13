@@ -1,6 +1,11 @@
 #include <iostream>
+#include "Board.h"
+#include "Score.h"
+#include "GameManager.h"
 
 int main() {
-    std::cout << "Hello, Bubble Shooter!" << std::endl;
+    setlocale(LC_ALL, "ru_RU.UTF-8");
+    GameManager game;
+    game.run();
     return 0;
 }
