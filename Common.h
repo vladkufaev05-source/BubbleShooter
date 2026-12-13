@@ -1,4 +1,4 @@
-// Common.h
+
 #pragma once
 
 const int ROWS = 12;

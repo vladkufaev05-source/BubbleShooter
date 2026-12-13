@@ -1,13 +1,21 @@
-// GameManager.h
+
 #pragma once
 #include <string>
-#include "Board.h" // <--- Теперь GameManager знает про Board
+#include "Board.h" 
+#include "Score.h"
+#include "SaveManager.h"     
+#include "RecordsTable.h"
 
 class GameManager {
 private:
     std::string playerName;
     bool running;
-    Board board; // <--- Поле участника 1
+    Board board; 
+    Score score;
+    RecordsTable records;
+  
+    void continueGame();   
+    void playGameLoop();   
 
     void showMenu() const;
     int getUserChoice() const;
