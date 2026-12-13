@@ -1,7 +1,5 @@
 #pragma once
 
-#include <vector>
-
 struct Point
 {
     double x;
@@ -11,7 +9,7 @@ struct Point
 class Trajectory
 {
 public:
-    static std::vector<Point> CalculatePoints(
+    static int CalculatePoints(
         double startX,
         double startY,
         double angle,
@@ -20,6 +18,20 @@ public:
         double minX,
         double maxX,
         double topY,
-        int maxSteps
+        int maxSteps,
+        Point points[]
+    );
+
+    static int CalculatePreview(
+        double startX,
+        double startY,
+        double angle,
+        double speed,
+        double deltaTime,
+        double minX,
+        double maxX,
+        double topY,
+        int maxSteps,
+        Point points[]
     );
 };

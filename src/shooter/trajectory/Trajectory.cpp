@@ -1,7 +1,7 @@
 #include "Trajectory.h"
 #include <cmath>
 
-std::vector<Point> Trajectory::CalculatePoints(
+int Trajectory::CalculatePoints(
     double startX,
     double startY,
     double angle,
@@ -10,15 +10,14 @@ std::vector<Point> Trajectory::CalculatePoints(
     double minX,
     double maxX,
     double topY,
-    int maxSteps
+    int maxSteps,
+    Point points[]
 )
 {
-    std::vector<Point> points;
-
     if (speed <= 0 || deltaTime <= 0 || maxSteps <= 0 ||
         minX >= maxX)
     {
-        return points;
+        return 0;
     }
 
     const double PI = std::acos(-1.0);
@@ -30,9 +29,11 @@ std::vector<Point> Trajectory::CalculatePoints(
     double x = startX;
     double y = startY;
 
-    points.push_back({x, y});
+    int count = 0;
 
-    for (int i = 0; i < maxSteps; i++)
+    points[count++] = {x, y};
+
+    for (int i = 0; i < maxSteps - 1; i++)
     {
         x += velocityX * deltaTime;
         y -= velocityY * deltaTime;
@@ -49,7 +50,7 @@ std::vector<Point> Trajectory::CalculatePoints(
             velocityX = -velocityX;
         }
 
-        points.push_back({x, y});
+        points[count++] = {x, y};
 
         if (y <= topY)
         {
@@ -57,5 +58,32 @@ std::vector<Point> Trajectory::CalculatePoints(
         }
     }
 
-    return points;
+    return count;
+}
+
+int Trajectory::CalculatePreview(
+    double startX,
+    double startY,
+    double angle,
+    double speed,
+    double deltaTime,
+    double minX,
+    double maxX,
+    double topY,
+    int maxSteps,
+    Point points[]
+)
+{
+    return CalculatePoints(
+        startX,
+        startY,
+        angle,
+        speed,
+        deltaTime,
+        minX,
+        maxX,
+        topY,
+        maxSteps,
+        points
+    );
 }
