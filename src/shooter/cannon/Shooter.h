@@ -21,6 +21,7 @@ public:
 
     void Aim(int direction);
     Projectile Shoot() const;
+    void Reset();
 
     double GetAngle() const;
     int GetCurrentColor() const;
