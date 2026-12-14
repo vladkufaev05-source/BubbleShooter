@@ -16,11 +16,14 @@ private:
     static const double ROTATION_STEP = 5.0;
     static const double SHOT_SPEED = 10.0;
 
+    int GenerateRandomColor();
+
 public:
-    Shooter(double x, double y, int color);
+    Shooter(double x, double y);
 
     void Aim(int direction);
-    Projectile Shoot() const;
+    Projectile Shoot();
+
     void Reset();
 
     double GetAngle() const;
