@@ -1,20 +1,21 @@
+
 #include "Projectile.h"
 #include <cmath>
 
 Projectile::Projectile(double startX, double startY, double angle,
                        double speed, int color)
+    : x(startX),
+      y(startY),
+      velocityX(0.0),
+      velocityY(0.0),
+      color(color),
+      isActive(true)
 {
     const double PI = std::acos(-1.0);
     double radians = angle * PI / 180.0;
 
-    x = startX;
-    y = startY;
-
     velocityX = speed * std::cos(radians);
     velocityY = speed * std::sin(radians);
-
-    this->color = color;
-    isActive = true;
 }
 
 void Projectile::Update(double deltaTime)
