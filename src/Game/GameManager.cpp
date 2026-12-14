@@ -8,7 +8,7 @@
 GameManager::GameManager()
     : playerName("Игрок"),
       running(true),
-      shooter(COLS / 2.0, ROWS, 1)
+      shooter(COLS / 2.0, ROWS)
 {
 }
 
@@ -92,8 +92,6 @@ void GameManager::ShootProjectile() {
 
     std::cout << "\nСнаряд запущен!\n";
 
-    // Двигаем снаряд, пока он активен.
-    // Ограничение количества шагов защищает от бесконечного цикла.
     int steps = 0;
     const int maxSteps = 1000;
 
@@ -105,7 +103,6 @@ void GameManager::ShootProjectile() {
         double x = projectile.GetX();
         double y = projectile.GetY();
 
-        // Проверяем достижение верхней границы.
         if (board.ReachedTop(y)) {
             projectile.Stop();
 
@@ -120,7 +117,6 @@ void GameManager::ShootProjectile() {
             break;
         }
 
-        // Проверяем столкновение с другими шарами.
         if (board.HasCollision(x, y)) {
             projectile.Stop();
 
@@ -145,8 +141,6 @@ void GameManager::ShootProjectile() {
     std::cout << "Шар размещён в ячейке: "
               << placedRow << ", " << placedCol << "\n";
 
-    // Проверяем группы одинаковых шаров,
-    // удаляем группы и начисляем очки.
     board.HandlePlacedBall(placedRow, placedCol, score);
 
     std::cout << "Выстрел завершён.\n";
@@ -187,6 +181,10 @@ void GameManager::playGameLoop() {
 
         std::cout << "Угол пушки: "
                   << shooter.GetAngle() << " градусов\n";
+
+        // Показываем цвет следующего шара.
+        std::cout << "Следующий шар: "
+                  << shooter.GetCurrentColor() << "\n";
 
         std::cout << "\n[A] Влево  [D] Вправо  [Space] Выстрел\n";
         std::cout << "[S] Сохранить  [P] Пауза  [M] Выйти\n";
