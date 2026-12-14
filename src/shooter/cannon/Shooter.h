@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../projectile/Projectile.h"
+
 class Shooter
 {
 private:
@@ -9,15 +11,16 @@ private:
     const double positionX;
     const double positionY;
 
-    static constexpr double MIN_ANGLE = 30.0;
-    static constexpr double MAX_ANGLE = 150.0;
-    static constexpr double ROTATION_STEP = 5.0;
+    static const double MIN_ANGLE = 30.0;
+    static const double MAX_ANGLE = 150.0;
+    static const double ROTATION_STEP = 5.0;
+    static const double SHOT_SPEED = 10.0;
 
 public:
     Shooter(double x, double y, int color);
 
     void Aim(int direction);
-    void Shoot();
+    Projectile Shoot() const;
 
     double GetAngle() const;
     int GetCurrentColor() const;
