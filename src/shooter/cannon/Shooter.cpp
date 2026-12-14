@@ -41,6 +41,11 @@ Projectile Shooter::Shoot() const
     );
 }
 
+void Shooter::Reset()
+{
+    angle = 90.0;
+}
+
 double Shooter::GetAngle() const
 {
     return angle;
