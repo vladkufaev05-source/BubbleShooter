@@ -1,4 +1,5 @@
 #include "Board.h"
+#include <cmath>
 
 Board::Board() {
     Clear();
@@ -6,6 +7,29 @@ Board::Board() {
 
 bool Board::IsValidCoordinate(int row, int col) const {
     return row >= 0 && row < ROWS && col >= 0 && col < COLS;
+}
+
+bool Board::WorldToCell(double x, double y, int& row, int& col) const {
+    // Определяем строку по вертикальной координате.
+    row = static_cast<int>(std::floor(y));
+
+    // Проверяем, находится ли строка внутри поля.
+    if (row < 0 || row >= ROWS) {
+        return false;
+    }
+
+    // Учитываем смещение нечётных строк.
+    double offset = (row % 2 == 0) ? 0.0 : 0.5;
+
+    // Определяем ближайший столбец.
+    col = static_cast<int>(std::round(x - offset));
+
+    // Проверяем координаты.
+    if (!IsValidCoordinate(row, col)) {
+        return false;
+    }
+
+    return true;
 }
 
 void Board::Clear() {
