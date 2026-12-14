@@ -1,22 +1,24 @@
 #include "GameManager.h"
+
 #include <iostream>
 #include <limits>
 #include <string>
-#include <algorithm>  
-#include <cctype>     
-#include "RecordsTable.h"
+#include <algorithm>
+#include <cctype>
 
-#include "SaveManager.h"
-
-
-GameManager::GameManager() : playerName("Игрок"), running(true) {}
+GameManager::GameManager()
+    : playerName("Игрок"),
+      running(true),
+      shooter(COLS / 2.0, ROWS, 1)
+{
+}
 
 void GameManager::showMenu() const {
     std::cout << "\n=== ГЛАВНОЕ МЕНЮ ===\n";
     std::cout << "Текущий игрок: " << playerName << "\n";
     std::cout << "1. Начать игру\n";
     std::cout << "2. Ввести или изменить имя игрока\n";
-    std::cout << "3. Продолжить сохранённую игру \n";
+    std::cout << "3. Продолжить сохранённую игру\n";
     std::cout << "4. Посмотреть таблицу рекордов\n";
     std::cout << "5. Выйти из игры\n";
     std::cout << "Выбор: ";
@@ -25,23 +27,29 @@ void GameManager::showMenu() const {
 int GameManager::getUserChoice() const {
     std::string input;
     std::getline(std::cin, input);
+
     if (input.length() == 1 && input[0] >= '1' && input[0] <= '5') {
         return input[0] - '0';
     }
+
     return 0;
 }
 
 void GameManager::changeName() {
     std::cout << "Введите новое имя (до 20 символов): ";
+
     std::string newName;
     std::getline(std::cin, newName);
 
     size_t start = newName.find_first_not_of(" \t");
     size_t end = newName.find_last_not_of(" \t");
+
     if (start == std::string::npos) {
-        std::cout << "Имя не может быть пустым. Оставлено старое: " << playerName << "\n";
+        std::cout << "Имя не может быть пустым. Оставлено старое: "
+                  << playerName << "\n";
         return;
     }
+
     newName = newName.substr(start, end - start + 1);
 
     if (newName.length() > 20) {
@@ -50,14 +58,18 @@ void GameManager::changeName() {
     }
 
     playerName = newName;
-    std::cout << "Имя успешно изменено на: " << playerName << "\n";
+
+    std::cout << "Имя успешно изменено на: "
+              << playerName << "\n";
 }
 
 void GameManager::startGame() {
     std::cout << "\n=== НОВАЯ ИГРА ===\n";
+
     board.Initialize(4);
     score.Reset();
-    // пушка.Reset())
+
+    shooter.Reset();
 
     playGameLoop();
 }
@@ -74,17 +86,33 @@ void GameManager::playGameLoop() {
 
     while (gameRunning) {
         if (paused) {
-            std::cout << "\n--- ПАУЗА ---\n1. Продолжить\n2. Выйти в меню\nВыбор: ";
+            std::cout << "\n--- ПАУЗА ---\n";
+            std::cout << "1. Продолжить\n";
+            std::cout << "2. Выйти в меню\n";
+            std::cout << "Выбор: ";
+
             std::string choice;
             std::getline(std::cin, choice);
-            if (choice == "1") paused = false;
-            else if (choice == "2") gameRunning = false;
+
+            if (choice == "1") {
+                paused = false;
+            }
+            else if (choice == "2") {
+                gameRunning = false;
+            }
+
             continue;
         }
 
         std::cout << "\n";
+
         board.Draw();
-        std::cout << "Очки: " << score.GetCurrentScore() << "\n";
+
+        std::cout << "Очки: "
+                  << score.GetCurrentScore() << "\n";
+
+        std::cout << "Угол пушки: "
+                  << shooter.GetAngle() << " градусов\n";
 
         std::cout << "\n[A] Влево  [D] Вправо  [Space] Выстрел\n";
         std::cout << "[S] Сохранить  [P] Пауза  [M] Выйти\n";
@@ -92,32 +120,79 @@ void GameManager::playGameLoop() {
 
         std::string input;
         std::getline(std::cin, input);
-        if (input.empty()) continue;
-        char cmd = std::tolower(input[0]);
+
+        if (input.empty()) {
+            continue;
+        }
+
+        char cmd = static_cast<char>(
+            std::tolower(static_cast<unsigned char>(input[0]))
+        );
 
         if (cmd == 's') {
-            if (SaveManager::Save("savegame.txt", playerName, score, board)) {
+            if (SaveManager::Save(
+                "savegame.txt",
+                playerName,
+                score,
+                board
+            )) {
                 std::cout << "УСПЕХ: Игра сохранена!\n";
             }
             else {
                 std::cout << "ОШИБКА: Не удалось сохранить.\n";
             }
         }
-        else if (cmd == 'p') paused = true;
-        else if (cmd == 'm') gameRunning = false;
-        else if (cmd == 'a' || cmd == 'd') { std::cout << "[Пушка повернула]\n"; }
-        else if (cmd == ' ') { std::cout << "[Выстрел]\n"; }
-        else { std::cout << "Неизвестная команда.\n"; }
+        else if (cmd == 'p') {
+            paused = true;
+        }
+        else if (cmd == 'm') {
+            gameRunning = false;
+        }
+        else if (cmd == 'a') {
+            shooter.Aim(-1);
+
+            std::cout << "Пушка повернулась влево. Угол: "
+                      << shooter.GetAngle() << "\n";
+        }
+        else if (cmd == 'd') {
+            shooter.Aim(1);
+
+            std::cout << "Пушка повернулась вправо. Угол: "
+                      << shooter.GetAngle() << "\n";
+        }
+        else if (cmd == ' ') {
+            Projectile projectile = shooter.Shoot();
+
+            std::cout << "Выстрел создан!\n";
+            std::cout << "Начальные координаты: X = "
+                      << projectile.GetX()
+                      << ", Y = "
+                      << projectile.GetY() << "\n";
+
+            std::cout << "Цвет снаряда: "
+                      << projectile.GetColor() << "\n";
+        }
+        else {
+            std::cout << "Неизвестная команда.\n";
+        }
 
         if (board.isEmpty()) {
-            std::cout << "\nПОБЕДА! Счет: " << score.GetCurrentScore() << "\nНажмите Enter...";
+            std::cout << "\nПОБЕДА! Счет: "
+                      << score.GetCurrentScore()
+                      << "\nНажмите Enter...";
+
             records.Add(playerName, score.GetCurrentScore());
+
             std::cin.get();
             gameRunning = false;
         }
         else if (board.bottomReached()) {
-            std::cout << "\nПОРАЖЕНИЕ. Счет: " << score.GetCurrentScore() << "\nНажмите Enter...";
+            std::cout << "\nПОРАЖЕНИЕ. Счет: "
+                      << score.GetCurrentScore()
+                      << "\nНажмите Enter...";
+
             records.Add(playerName, score.GetCurrentScore());
+
             std::cin.get();
             gameRunning = false;
         }
@@ -126,6 +201,7 @@ void GameManager::playGameLoop() {
 
 void GameManager::showRecords() {
     records.Show();
+
     std::cout << "Нажмите Enter для возврата в меню...";
     std::cin.get();
 }
@@ -133,31 +209,42 @@ void GameManager::showRecords() {
 void GameManager::run() {
     while (running) {
         showMenu();
+
         int choice = getUserChoice();
 
         switch (choice) {
         case 1:
             startGame();
             break;
+
         case 2:
             changeName();
             break;
-        case 3:
 
-            if (SaveManager::Load("savegame.txt", playerName, score, board)) {
+        case 3:
+            if (SaveManager::Load(
+                "savegame.txt",
+                playerName,
+                score,
+                board
+            )) {
                 std::cout << "Игра успешно загружена!\n";
                 continueGame();
             }
             else {
-                std::cout << "Не удалось загрузить игру (файл не найден или поврежден).\n";
+                std::cout << "Не удалось загрузить игру "
+                          << "(файл не найден или поврежден).\n";
             }
             break;
+
         case 4:
             showRecords();
             break;
+
         case 5:
             running = false;
             break;
+
         default:
             std::cout << "Некорректный ввод.\n";
             break;
