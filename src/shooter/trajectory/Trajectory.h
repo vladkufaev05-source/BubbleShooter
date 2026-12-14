@@ -1,6 +1,6 @@
 #pragma once
 
-struct Point
+struct TrajectoryPoint
 {
     double x;
     double y;
@@ -19,7 +19,7 @@ public:
         double maxX,
         double topY,
         int maxSteps,
-        Point points[]
+        TrajectoryPoint points[]
     );
 
     static int CalculatePreview(
@@ -32,6 +32,6 @@ public:
         double maxX,
         double topY,
         int maxSteps,
-        Point points[]
+        TrajectoryPoint points[]
     );
 };
