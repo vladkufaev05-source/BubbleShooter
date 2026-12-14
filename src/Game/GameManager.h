@@ -19,6 +19,7 @@ private:
 
     void continueGame();
     void playGameLoop();
+    void ShootProjectile();
 
     void showMenu() const;
     int getUserChoice() const;
