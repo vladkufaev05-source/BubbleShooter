@@ -17,20 +17,14 @@ bool Board::WorldToCell(double x, double y, int& row, int& col) const {
     }
 
     double offset = (row % 2 == 0) ? 0.0 : 0.5;
-
     col = static_cast<int>(std::round(x - offset));
 
-    if (!IsValidCoordinate(row, col)) {
-        return false;
-    }
-
-    return true;
+    return IsValidCoordinate(row, col);
 }
 
 bool Board::HasCollision(double x, double y) const {
     for (int row = 0; row < ROWS; ++row) {
         for (int col = 0; col < COLS; ++col) {
-
             if (grid[row][col] == BallColor::EMPTY) {
                 continue;
             }
@@ -56,6 +50,102 @@ bool Board::HasCollision(double x, double y) const {
 
 bool Board::ReachedTop(double y) const {
     return y <= 0.0;
+}
+
+bool Board::PlaceBallNear(
+    double x,
+    double y,
+    BallColor color,
+    int& placedRow,
+    int& placedCol)
+{
+    if (color == BallColor::EMPTY ||
+        color == BallColor::INVALID) {
+        return false;
+    }
+
+    bool candidates[ROWS][COLS] = {};
+
+    // Если снаряд достиг верхней границы,
+    // ищем свободное место в первой строке.
+    if (ReachedTop(y)) {
+        for (int col = 0; col < COLS; ++col) {
+            if (grid[0][col] == BallColor::EMPTY) {
+                candidates[0][col] = true;
+            }
+        }
+    }
+    else {
+        // Ищем шары, рядом с которыми произошло столкновение.
+        for (int row = 0; row < ROWS; ++row) {
+            for (int col = 0; col < COLS; ++col) {
+                if (grid[row][col] == BallColor::EMPTY) {
+                    continue;
+                }
+
+                double offset = (row % 2 == 0) ? 0.0 : 0.5;
+
+                double ballX = col + offset;
+                double ballY = row + 0.5;
+
+                double dx = x - ballX;
+                double dy = y - ballY;
+
+                if (dx * dx + dy * dy <= 1.15 * 1.15) {
+                    NeighborList neighbors = GetNeighbors(row, col);
+
+                    for (int i = 0; i < neighbors.count; ++i) {
+                        Point neighbor = neighbors.points[i];
+
+                        if (grid[neighbor.row][neighbor.col] ==
+                            BallColor::EMPTY) {
+                            candidates[neighbor.row][neighbor.col] = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Выбираем ближайшую свободную ячейку.
+    double minDistance = 1e9;
+    int bestRow = -1;
+    int bestCol = -1;
+
+    for (int row = 0; row < ROWS; ++row) {
+        for (int col = 0; col < COLS; ++col) {
+            if (!candidates[row][col]) {
+                continue;
+            }
+
+            double offset = (row % 2 == 0) ? 0.0 : 0.5;
+
+            double cellX = col + offset;
+            double cellY = row + 0.5;
+
+            double dx = x - cellX;
+            double dy = y - cellY;
+
+            double distanceSquared = dx * dx + dy * dy;
+
+            if (distanceSquared < minDistance) {
+                minDistance = distanceSquared;
+                bestRow = row;
+                bestCol = col;
+            }
+        }
+    }
+
+    if (bestRow == -1) {
+        return false;
+    }
+
+    grid[bestRow][bestCol] = color;
+
+    placedRow = bestRow;
+    placedCol = bestCol;
+
+    return true;
 }
 
 void Board::Clear() {
