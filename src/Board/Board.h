@@ -48,6 +48,9 @@ public:
 
     bool WorldToCell(double x, double y, int& row, int& col) const;
 
+    bool HasCollision(double x, double y) const;
+    bool ReachedTop(double y) const;
+
     void Initialize(int rowsToFill);
     void Draw() const;
 
