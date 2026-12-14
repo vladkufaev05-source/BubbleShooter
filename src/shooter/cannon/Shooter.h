@@ -11,10 +11,10 @@ private:
     const double positionX;
     const double positionY;
 
-    static const double MIN_ANGLE = 30.0;
-    static const double MAX_ANGLE = 150.0;
-    static const double ROTATION_STEP = 5.0;
-    static const double SHOT_SPEED = 10.0;
+    static constexpr double MIN_ANGLE = 30.0;
+    static constexpr double MAX_ANGLE = 150.0;
+    static constexpr double ROTATION_STEP = 5.0;
+    static constexpr double SHOT_SPEED = 10.0;
 
     int GenerateRandomColor();
 
@@ -25,6 +25,7 @@ public:
     Projectile Shoot();
 
     void Reset();
+    void RestoreState(double savedAngle, int savedColor);
 
     double GetAngle() const;
     int GetCurrentColor() const;
