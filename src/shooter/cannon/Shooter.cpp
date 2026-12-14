@@ -1,8 +1,6 @@
 #include "Shooter.h"
 
-#include <cmath>
 #include <random>
-
 
 int Shooter::GenerateRandomColor()
 {
@@ -13,11 +11,11 @@ int Shooter::GenerateRandomColor()
     return colorDist(gen);
 }
 
-Shooter::Shooter(double x, double y) :
-    angle(90.0),
-    currentColor(GenerateRandomColor()),
-    positionX(x),
-    positionY(y)
+Shooter::Shooter(double x, double y)
+    : angle(90.0),
+      currentColor(GenerateRandomColor()),
+      positionX(x),
+      positionY(y)
 {
 }
 
@@ -45,7 +43,7 @@ void Shooter::Aim(int direction)
 
 Projectile Shooter::Shoot()
 {
-
+    // Создаём снаряд с текущим цветом.
     Projectile projectile(
         positionX,
         positionY,
@@ -54,7 +52,7 @@ Projectile Shooter::Shoot()
         currentColor
     );
 
-
+    // Генерируем цвет следующего шара.
     currentColor = GenerateRandomColor();
 
     return projectile;
@@ -64,6 +62,18 @@ void Shooter::Reset()
 {
     angle = 90.0;
     currentColor = GenerateRandomColor();
+}
+
+void Shooter::RestoreState(double savedAngle, int savedColor)
+{
+    if (savedAngle >= MIN_ANGLE &&
+        savedAngle <= MAX_ANGLE &&
+        savedColor >= 1 &&
+        savedColor <= 5)
+    {
+        angle = savedAngle;
+        currentColor = savedColor;
+    }
 }
 
 double Shooter::GetAngle() const
