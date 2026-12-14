@@ -30,9 +30,15 @@ void Shooter::Aim(int direction)
     }
 }
 
-void Shooter::Shoot()
+Projectile Shooter::Shoot() const
 {
-    // Реализация выстрела будет добавлена позже.
+    return Projectile(
+        positionX,
+        positionY,
+        angle,
+        SHOT_SPEED,
+        currentColor
+    );
 }
 
 double Shooter::GetAngle() const
