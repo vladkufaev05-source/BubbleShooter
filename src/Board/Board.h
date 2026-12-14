@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <iostream>
@@ -46,6 +45,8 @@ public:
     void Clear();
     BallColor GetCell(int row, int col) const;
     bool SetCell(int row, int col, BallColor color);
+
+    bool WorldToCell(double x, double y, int& row, int& col) const;
 
     void Initialize(int rowsToFill);
     void Draw() const;
