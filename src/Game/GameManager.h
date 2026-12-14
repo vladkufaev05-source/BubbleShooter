@@ -1,21 +1,24 @@
-
 #pragma once
+
 #include <string>
-#include "Board.h" 
+#include "Board.h"
 #include "Score.h"
-#include "SaveManager.h"     
+#include "SaveManager.h"
 #include "RecordsTable.h"
+#include "../shooter/cannon/Shooter.h"
 
 class GameManager {
 private:
     std::string playerName;
     bool running;
-    Board board; 
+
+    Board board;
     Score score;
     RecordsTable records;
-  
-    void continueGame();   
-    void playGameLoop();   
+    Shooter shooter;
+
+    void continueGame();
+    void playGameLoop();
 
     void showMenu() const;
     int getUserChoice() const;
