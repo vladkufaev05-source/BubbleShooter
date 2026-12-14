@@ -1,8 +1,21 @@
 #include "Shooter.h"
 
-Shooter::Shooter(double x, double y, int color) :
+#include <cmath>
+#include <random>
+
+
+int Shooter::GenerateRandomColor()
+{
+    static std::random_device rd;
+    static std::mt19937 gen(rd());
+    static std::uniform_int_distribution<int> colorDist(1, 5);
+
+    return colorDist(gen);
+}
+
+Shooter::Shooter(double x, double y) :
     angle(90.0),
-    currentColor(color),
+    currentColor(GenerateRandomColor()),
     positionX(x),
     positionY(y)
 {
@@ -30,20 +43,27 @@ void Shooter::Aim(int direction)
     }
 }
 
-Projectile Shooter::Shoot() const
+Projectile Shooter::Shoot()
 {
-    return Projectile(
+
+    Projectile projectile(
         positionX,
         positionY,
         angle,
         SHOT_SPEED,
         currentColor
     );
+
+
+    currentColor = GenerateRandomColor();
+
+    return projectile;
 }
 
 void Shooter::Reset()
 {
     angle = 90.0;
+    currentColor = GenerateRandomColor();
 }
 
 double Shooter::GetAngle() const
