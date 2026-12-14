@@ -10,26 +10,52 @@ bool Board::IsValidCoordinate(int row, int col) const {
 }
 
 bool Board::WorldToCell(double x, double y, int& row, int& col) const {
-    // Определяем строку по вертикальной координате.
     row = static_cast<int>(std::floor(y));
 
-    // Проверяем, находится ли строка внутри поля.
     if (row < 0 || row >= ROWS) {
         return false;
     }
 
-    // Учитываем смещение нечётных строк.
     double offset = (row % 2 == 0) ? 0.0 : 0.5;
 
-    // Определяем ближайший столбец.
     col = static_cast<int>(std::round(x - offset));
 
-    // Проверяем координаты.
     if (!IsValidCoordinate(row, col)) {
         return false;
     }
 
     return true;
+}
+
+bool Board::HasCollision(double x, double y) const {
+    for (int row = 0; row < ROWS; ++row) {
+        for (int col = 0; col < COLS; ++col) {
+
+            if (grid[row][col] == BallColor::EMPTY) {
+                continue;
+            }
+
+            double offset = (row % 2 == 0) ? 0.0 : 0.5;
+
+            double ballX = col + offset;
+            double ballY = row + 0.5;
+
+            double dx = x - ballX;
+            double dy = y - ballY;
+
+            double distanceSquared = dx * dx + dy * dy;
+
+            if (distanceSquared <= 1.15 * 1.15) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+bool Board::ReachedTop(double y) const {
+    return y <= 0.0;
 }
 
 void Board::Clear() {
@@ -198,7 +224,6 @@ PointList Board::FindMatches(int startRow, int startCol) const {
     BallColor targetColor = grid[startRow][startCol];
 
     bool visited[ROWS][COLS] = {};
-
     Point queue[ROWS * COLS];
 
     int head = 0;
@@ -248,7 +273,6 @@ int Board::RemoveGroup(const PointList& group) {
 
 int Board::DropFloatingBalls() {
     bool connected[ROWS][COLS] = {};
-
     Point queue[ROWS * COLS];
 
     int head = 0;
