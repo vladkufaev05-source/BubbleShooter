@@ -12,7 +12,8 @@ GameManager::GameManager()
 {
 }
 
-void GameManager::showMenu() const {
+void GameManager::showMenu() const
+{
     std::cout << "\n=== ГЛАВНОЕ МЕНЮ ===\n";
     std::cout << "Текущий игрок: " << playerName << "\n";
     std::cout << "1. Начать игру\n";
@@ -23,18 +24,23 @@ void GameManager::showMenu() const {
     std::cout << "Выбор: ";
 }
 
-int GameManager::getUserChoice() const {
+int GameManager::getUserChoice() const
+{
     std::string input;
     std::getline(std::cin, input);
 
-    if (input.length() == 1 && input[0] >= '1' && input[0] <= '5') {
+    if (input.length() == 1 &&
+        input[0] >= '1' &&
+        input[0] <= '5')
+    {
         return input[0] - '0';
     }
 
     return 0;
 }
 
-void GameManager::changeName() {
+void GameManager::changeName()
+{
     std::cout << "Введите новое имя (до 20 символов): ";
 
     std::string newName;
@@ -43,7 +49,8 @@ void GameManager::changeName() {
     size_t start = newName.find_first_not_of(" \t");
     size_t end = newName.find_last_not_of(" \t");
 
-    if (start == std::string::npos) {
+    if (start == std::string::npos)
+    {
         std::cout << "Имя не может быть пустым. Оставлено старое: "
                   << playerName << "\n";
         return;
@@ -51,7 +58,8 @@ void GameManager::changeName() {
 
     newName = newName.substr(start, end - start + 1);
 
-    if (newName.length() > 20) {
+    if (newName.length() > 20)
+    {
         newName = newName.substr(0, 20);
         std::cout << "Имя обрезано до 20 символов.\n";
     }
@@ -62,7 +70,8 @@ void GameManager::changeName() {
               << playerName << "\n";
 }
 
-void GameManager::startGame() {
+void GameManager::startGame()
+{
     std::cout << "\n=== НОВАЯ ИГРА ===\n";
 
     board.Initialize(4);
@@ -72,13 +81,15 @@ void GameManager::startGame() {
     playGameLoop();
 }
 
-void GameManager::continueGame() {
+void GameManager::continueGame()
+{
     std::cout << "\n=== ЗАГРУЗКА ИГРЫ ===\n";
 
     playGameLoop();
 }
 
-void GameManager::ShootProjectile() {
+void GameManager::ShootProjectile()
+{
     Projectile projectile = shooter.Shoot();
 
     const double deltaTime = 0.05;
@@ -95,7 +106,8 @@ void GameManager::ShootProjectile() {
     int steps = 0;
     const int maxSteps = 1000;
 
-    while (projectile.IsActive() && steps < maxSteps) {
+    while (projectile.IsActive() && steps < maxSteps)
+    {
         projectile.Update(deltaTime, minX, maxX);
 
         ++steps;
@@ -103,7 +115,9 @@ void GameManager::ShootProjectile() {
         double x = projectile.GetX();
         double y = projectile.GetY();
 
-        if (board.ReachedTop(y)) {
+        // Проверяем достижение верхней границы.
+        if (board.ReachedTop(y))
+        {
             projectile.Stop();
 
             ballPlaced = board.PlaceBallNear(
@@ -117,7 +131,9 @@ void GameManager::ShootProjectile() {
             break;
         }
 
-        if (board.HasCollision(x, y)) {
+        // Проверяем столкновение с другими шарами.
+        if (board.HasCollision(x, y))
+        {
             projectile.Stop();
 
             ballPlaced = board.PlaceBallNear(
@@ -132,7 +148,8 @@ void GameManager::ShootProjectile() {
         }
     }
 
-    if (!ballPlaced) {
+    if (!ballPlaced)
+    {
         projectile.Stop();
         std::cout << "Не удалось разместить шар на поле.\n";
         return;
@@ -141,6 +158,8 @@ void GameManager::ShootProjectile() {
     std::cout << "Шар размещён в ячейке: "
               << placedRow << ", " << placedCol << "\n";
 
+    // Проверяем группы одинаковых шаров.
+    // Удаляем группы и начисляем очки.
     board.HandlePlacedBall(placedRow, placedCol, score);
 
     std::cout << "Выстрел завершён.\n";
@@ -148,12 +167,15 @@ void GameManager::ShootProjectile() {
               << score.GetCurrentScore() << "\n";
 }
 
-void GameManager::playGameLoop() {
+void GameManager::playGameLoop()
+{
     bool gameRunning = true;
     bool paused = false;
 
-    while (gameRunning) {
-        if (paused) {
+    while (gameRunning)
+    {
+        if (paused)
+        {
             std::cout << "\n--- ПАУЗА ---\n";
             std::cout << "1. Продолжить\n";
             std::cout << "2. Выйти в меню\n";
@@ -162,10 +184,12 @@ void GameManager::playGameLoop() {
             std::string choice;
             std::getline(std::cin, choice);
 
-            if (choice == "1") {
+            if (choice == "1")
+            {
                 paused = false;
             }
-            else if (choice == "2") {
+            else if (choice == "2")
+            {
                 gameRunning = false;
             }
 
@@ -182,7 +206,6 @@ void GameManager::playGameLoop() {
         std::cout << "Угол пушки: "
                   << shooter.GetAngle() << " градусов\n";
 
-        // Показываем цвет следующего шара.
         std::cout << "Следующий шар: "
                   << shooter.GetCurrentColor() << "\n";
 
@@ -193,7 +216,8 @@ void GameManager::playGameLoop() {
         std::string input;
         std::getline(std::cin, input);
 
-        if (input.empty()) {
+        if (input.empty())
+        {
             continue;
         }
 
@@ -201,45 +225,57 @@ void GameManager::playGameLoop() {
             std::tolower(static_cast<unsigned char>(input[0]))
         );
 
-        if (cmd == 's') {
+        if (cmd == 's')
+        {
             if (SaveManager::Save(
                 "savegame.txt",
                 playerName,
                 score,
-                board
-            )) {
+                board,
+                shooter.GetAngle(),
+                shooter.GetCurrentColor()
+            ))
+            {
                 std::cout << "УСПЕХ: Игра сохранена!\n";
             }
-            else {
+            else
+            {
                 std::cout << "ОШИБКА: Не удалось сохранить.\n";
             }
         }
-        else if (cmd == 'p') {
+        else if (cmd == 'p')
+        {
             paused = true;
         }
-        else if (cmd == 'm') {
+        else if (cmd == 'm')
+        {
             gameRunning = false;
         }
-        else if (cmd == 'a') {
+        else if (cmd == 'a')
+        {
             shooter.Aim(-1);
 
             std::cout << "Пушка повернулась влево. Угол: "
                       << shooter.GetAngle() << "\n";
         }
-        else if (cmd == 'd') {
+        else if (cmd == 'd')
+        {
             shooter.Aim(1);
 
             std::cout << "Пушка повернулась вправо. Угол: "
                       << shooter.GetAngle() << "\n";
         }
-        else if (cmd == ' ') {
+        else if (cmd == ' ')
+        {
             ShootProjectile();
         }
-        else {
+        else
+        {
             std::cout << "Неизвестная команда.\n";
         }
 
-        if (board.isEmpty()) {
+        if (board.isEmpty())
+        {
             std::cout << "\nПОБЕДА! Счет: "
                       << score.GetCurrentScore()
                       << "\nНажмите Enter...";
@@ -249,7 +285,8 @@ void GameManager::playGameLoop() {
             std::cin.get();
             gameRunning = false;
         }
-        else if (board.bottomReached()) {
+        else if (board.bottomReached())
+        {
             std::cout << "\nПОРАЖЕНИЕ. Счет: "
                       << score.GetCurrentScore()
                       << "\nНажмите Enter...";
@@ -262,20 +299,24 @@ void GameManager::playGameLoop() {
     }
 }
 
-void GameManager::showRecords() {
+void GameManager::showRecords()
+{
     records.Show();
 
     std::cout << "Нажмите Enter для возврата в меню...";
     std::cin.get();
 }
 
-void GameManager::run() {
-    while (running) {
+void GameManager::run()
+{
+    while (running)
+    {
         showMenu();
 
         int choice = getUserChoice();
 
-        switch (choice) {
+        switch (choice)
+        {
         case 1:
             startGame();
             break;
@@ -285,20 +326,32 @@ void GameManager::run() {
             break;
 
         case 3:
+        {
+            double savedAngle;
+            int savedColor;
+
             if (SaveManager::Load(
                 "savegame.txt",
                 playerName,
                 score,
-                board
-            )) {
+                board,
+                savedAngle,
+                savedColor
+            ))
+            {
+                shooter.RestoreState(savedAngle, savedColor);
+
                 std::cout << "Игра успешно загружена!\n";
                 continueGame();
             }
-            else {
+            else
+            {
                 std::cout << "Не удалось загрузить игру "
                           << "(файл не найден или поврежден).\n";
             }
+
             break;
+        }
 
         case 4:
             showRecords();
