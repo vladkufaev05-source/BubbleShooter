@@ -1,7 +1,6 @@
 #include "GameManager.h"
 
 #include <iostream>
-#include <limits>
 #include <string>
 #include <algorithm>
 #include <cctype>
@@ -68,7 +67,6 @@ void GameManager::startGame() {
 
     board.Initialize(4);
     score.Reset();
-
     shooter.Reset();
 
     playGameLoop();
@@ -78,6 +76,82 @@ void GameManager::continueGame() {
     std::cout << "\n=== ЗАГРУЗКА ИГРЫ ===\n";
 
     playGameLoop();
+}
+
+void GameManager::ShootProjectile() {
+    Projectile projectile = shooter.Shoot();
+
+    const double deltaTime = 0.05;
+    const double minX = 0.0;
+    const double maxX = COLS - 0.5;
+
+    int placedRow = -1;
+    int placedCol = -1;
+
+    bool ballPlaced = false;
+
+    std::cout << "\nСнаряд запущен!\n";
+
+    // Двигаем снаряд, пока он активен.
+    // Ограничение количества шагов защищает от бесконечного цикла.
+    int steps = 0;
+    const int maxSteps = 1000;
+
+    while (projectile.IsActive() && steps < maxSteps) {
+        projectile.Update(deltaTime, minX, maxX);
+
+        ++steps;
+
+        double x = projectile.GetX();
+        double y = projectile.GetY();
+
+        // Проверяем достижение верхней границы.
+        if (board.ReachedTop(y)) {
+            projectile.Stop();
+
+            ballPlaced = board.PlaceBallNear(
+                x,
+                y,
+                static_cast<BallColor>(projectile.GetColor()),
+                placedRow,
+                placedCol
+            );
+
+            break;
+        }
+
+        // Проверяем столкновение с другими шарами.
+        if (board.HasCollision(x, y)) {
+            projectile.Stop();
+
+            ballPlaced = board.PlaceBallNear(
+                x,
+                y,
+                static_cast<BallColor>(projectile.GetColor()),
+                placedRow,
+                placedCol
+            );
+
+            break;
+        }
+    }
+
+    if (!ballPlaced) {
+        projectile.Stop();
+        std::cout << "Не удалось разместить шар на поле.\n";
+        return;
+    }
+
+    std::cout << "Шар размещён в ячейке: "
+              << placedRow << ", " << placedCol << "\n";
+
+    // Проверяем группы одинаковых шаров,
+    // удаляем группы и начисляем очки.
+    board.HandlePlacedBall(placedRow, placedCol, score);
+
+    std::cout << "Выстрел завершён.\n";
+    std::cout << "Текущий счёт: "
+              << score.GetCurrentScore() << "\n";
 }
 
 void GameManager::playGameLoop() {
@@ -161,16 +235,7 @@ void GameManager::playGameLoop() {
                       << shooter.GetAngle() << "\n";
         }
         else if (cmd == ' ') {
-            Projectile projectile = shooter.Shoot();
-
-            std::cout << "Выстрел создан!\n";
-            std::cout << "Начальные координаты: X = "
-                      << projectile.GetX()
-                      << ", Y = "
-                      << projectile.GetY() << "\n";
-
-            std::cout << "Цвет снаряда: "
-                      << projectile.GetColor() << "\n";
+            ShootProjectile();
         }
         else {
             std::cout << "Неизвестная команда.\n";
