@@ -11,11 +11,16 @@ int Trajectory::CalculatePoints(
     double maxX,
     double topY,
     int maxSteps,
-    Point points[]
+    TrajectoryPoint points[]
 )
 {
-    if (speed <= 0 || deltaTime <= 0 || maxSteps <= 0 ||
-        minX >= maxX)
+    if (points == nullptr ||
+        speed <= 0 ||
+        deltaTime <= 0 ||
+        maxSteps <= 0 ||
+        minX >= maxX ||
+        startX < minX ||
+        startX > maxX)
     {
         return 0;
     }
@@ -38,16 +43,18 @@ int Trajectory::CalculatePoints(
         x += velocityX * deltaTime;
         y -= velocityY * deltaTime;
 
-        if (x < minX)
+        while (x < minX || x > maxX)
         {
-            x = minX;
-            velocityX = -velocityX;
-        }
-
-        if (x > maxX)
-        {
-            x = maxX;
-            velocityX = -velocityX;
+            if (x < minX)
+            {
+                x = minX + (minX - x);
+                velocityX = -velocityX;
+            }
+            else if (x > maxX)
+            {
+                x = maxX - (x - maxX);
+                velocityX = -velocityX;
+            }
         }
 
         points[count++] = {x, y};
@@ -71,7 +78,7 @@ int Trajectory::CalculatePreview(
     double maxX,
     double topY,
     int maxSteps,
-    Point points[]
+    TrajectoryPoint points[]
 )
 {
     return CalculatePoints(
