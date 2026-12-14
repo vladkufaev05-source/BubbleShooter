@@ -47,9 +47,16 @@ public:
     bool SetCell(int row, int col, BallColor color);
 
     bool WorldToCell(double x, double y, int& row, int& col) const;
-
     bool HasCollision(double x, double y) const;
     bool ReachedTop(double y) const;
+
+    bool PlaceBallNear(
+        double x,
+        double y,
+        BallColor color,
+        int& placedRow,
+        int& placedCol
+    );
 
     void Initialize(int rowsToFill);
     void Draw() const;
