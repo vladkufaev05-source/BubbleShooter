@@ -196,6 +196,33 @@ void GameManager::playGameLoop()
             continue;
         }
 
+        // Проверяем условия завершения игры.
+        if (board.isEmpty())
+        {
+            std::cout << "\nПОБЕДА! Счет: "
+                      << score.GetCurrentScore()
+                      << "\nНажмите Enter...";
+
+            records.Add(playerName, score.GetCurrentScore());
+
+            std::cin.get();
+            gameRunning = false;
+            continue;
+        }
+
+        if (board.bottomReached())
+        {
+            std::cout << "\nПОРАЖЕНИЕ. Счет: "
+                      << score.GetCurrentScore()
+                      << "\nНажмите Enter...";
+
+            records.Add(playerName, score.GetCurrentScore());
+
+            std::cin.get();
+            gameRunning = false;
+            continue;
+        }
+
         std::cout << "\n";
 
         board.Draw();
@@ -272,29 +299,6 @@ void GameManager::playGameLoop()
         else
         {
             std::cout << "Неизвестная команда.\n";
-        }
-
-        if (board.isEmpty())
-        {
-            std::cout << "\nПОБЕДА! Счет: "
-                      << score.GetCurrentScore()
-                      << "\nНажмите Enter...";
-
-            records.Add(playerName, score.GetCurrentScore());
-
-            std::cin.get();
-            gameRunning = false;
-        }
-        else if (board.bottomReached())
-        {
-            std::cout << "\nПОРАЖЕНИЕ. Счет: "
-                      << score.GetCurrentScore()
-                      << "\nНажмите Enter...";
-
-            records.Add(playerName, score.GetCurrentScore());
-
-            std::cin.get();
-            gameRunning = false;
         }
     }
 }
