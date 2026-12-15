@@ -1,18 +1,76 @@
-#include "Board.h"
-#include <cmath>
 
-Board::Board() {
+#include "Board.h"
+
+#include <cmath>
+#include <iostream>
+#include <random>
+
+// Получение ANSI-кода соответствующего цвета.
+const char* GetBallColorCode(BallColor color)
+{
+    switch (color)
+    {
+        case BallColor::RED:
+            return "\033[91m"; // Красный
+
+        case BallColor::BLUE:
+            return "\033[94m"; // Синий
+
+        case BallColor::GREEN:
+            return "\033[92m"; // Зелёный
+
+        case BallColor::YELLOW:
+            return "\033[93m"; // Жёлтый
+
+        case BallColor::PURPLE:
+            return "\033[95m"; // Фиолетовый
+
+        default:
+            return "\033[0m";
+    }
+}
+
+// Преобразование цвета шара в букву.
+char GetBallSymbol(BallColor color)
+{
+    switch (color)
+    {
+        case BallColor::RED:
+            return 'R';
+
+        case BallColor::BLUE:
+            return 'B';
+
+        case BallColor::GREEN:
+            return 'G';
+
+        case BallColor::YELLOW:
+            return 'Y';
+
+        case BallColor::PURPLE:
+            return 'P';
+
+        default:
+            return '.';
+    }
+}
+
+Board::Board()
+{
     Clear();
 }
 
-bool Board::IsValidCoordinate(int row, int col) const {
+bool Board::IsValidCoordinate(int row, int col) const
+{
     return row >= 0 && row < ROWS && col >= 0 && col < COLS;
 }
 
-bool Board::WorldToCell(double x, double y, int& row, int& col) const {
+bool Board::WorldToCell(double x, double y, int& row, int& col) const
+{
     row = static_cast<int>(std::floor(y));
 
-    if (row < 0 || row >= ROWS) {
+    if (row < 0 || row >= ROWS)
+    {
         return false;
     }
 
@@ -22,10 +80,14 @@ bool Board::WorldToCell(double x, double y, int& row, int& col) const {
     return IsValidCoordinate(row, col);
 }
 
-bool Board::HasCollision(double x, double y) const {
-    for (int row = 0; row < ROWS; ++row) {
-        for (int col = 0; col < COLS; ++col) {
-            if (grid[row][col] == BallColor::EMPTY) {
+bool Board::HasCollision(double x, double y) const
+{
+    for (int row = 0; row < ROWS; ++row)
+    {
+        for (int col = 0; col < COLS; ++col)
+        {
+            if (grid[row][col] == BallColor::EMPTY)
+            {
                 continue;
             }
 
@@ -39,7 +101,8 @@ bool Board::HasCollision(double x, double y) const {
 
             double distanceSquared = dx * dx + dy * dy;
 
-            if (distanceSquared <= 1.15 * 1.15) {
+            if (distanceSquared <= 1.15 * 1.15)
+            {
                 return true;
             }
         }
@@ -48,7 +111,8 @@ bool Board::HasCollision(double x, double y) const {
     return false;
 }
 
-bool Board::ReachedTop(double y) const {
+bool Board::ReachedTop(double y) const
+{
     return y <= 0.0;
 }
 
@@ -60,7 +124,8 @@ bool Board::PlaceBallNear(
     int& placedCol)
 {
     if (color == BallColor::EMPTY ||
-        color == BallColor::INVALID) {
+        color == BallColor::INVALID)
+    {
         return false;
     }
 
@@ -68,18 +133,25 @@ bool Board::PlaceBallNear(
 
     // Если снаряд достиг верхней границы,
     // ищем свободное место в первой строке.
-    if (ReachedTop(y)) {
-        for (int col = 0; col < COLS; ++col) {
-            if (grid[0][col] == BallColor::EMPTY) {
+    if (ReachedTop(y))
+    {
+        for (int col = 0; col < COLS; ++col)
+        {
+            if (grid[0][col] == BallColor::EMPTY)
+            {
                 candidates[0][col] = true;
             }
         }
     }
-    else {
+    else
+    {
         // Ищем шары, рядом с которыми произошло столкновение.
-        for (int row = 0; row < ROWS; ++row) {
-            for (int col = 0; col < COLS; ++col) {
-                if (grid[row][col] == BallColor::EMPTY) {
+        for (int row = 0; row < ROWS; ++row)
+        {
+            for (int col = 0; col < COLS; ++col)
+            {
+                if (grid[row][col] == BallColor::EMPTY)
+                {
                     continue;
                 }
 
@@ -91,14 +163,17 @@ bool Board::PlaceBallNear(
                 double dx = x - ballX;
                 double dy = y - ballY;
 
-                if (dx * dx + dy * dy <= 1.15 * 1.15) {
+                if (dx * dx + dy * dy <= 1.15 * 1.15)
+                {
                     NeighborList neighbors = GetNeighbors(row, col);
 
-                    for (int i = 0; i < neighbors.count; ++i) {
+                    for (int i = 0; i < neighbors.count; ++i)
+                    {
                         Point neighbor = neighbors.points[i];
 
                         if (grid[neighbor.row][neighbor.col] ==
-                            BallColor::EMPTY) {
+                            BallColor::EMPTY)
+                        {
                             candidates[neighbor.row][neighbor.col] = true;
                         }
                     }
@@ -109,12 +184,16 @@ bool Board::PlaceBallNear(
 
     // Выбираем ближайшую свободную ячейку.
     double minDistance = 1e9;
+
     int bestRow = -1;
     int bestCol = -1;
 
-    for (int row = 0; row < ROWS; ++row) {
-        for (int col = 0; col < COLS; ++col) {
-            if (!candidates[row][col]) {
+    for (int row = 0; row < ROWS; ++row)
+    {
+        for (int col = 0; col < COLS; ++col)
+        {
+            if (!candidates[row][col])
+            {
                 continue;
             }
 
@@ -128,7 +207,8 @@ bool Board::PlaceBallNear(
 
             double distanceSquared = dx * dx + dy * dy;
 
-            if (distanceSquared < minDistance) {
+            if (distanceSquared < minDistance)
+            {
                 minDistance = distanceSquared;
                 bestRow = row;
                 bestCol = col;
@@ -136,7 +216,8 @@ bool Board::PlaceBallNear(
         }
     }
 
-    if (bestRow == -1) {
+    if (bestRow == -1)
+    {
         return false;
     }
 
@@ -148,24 +229,31 @@ bool Board::PlaceBallNear(
     return true;
 }
 
-void Board::Clear() {
-    for (int row = 0; row < ROWS; ++row) {
-        for (int col = 0; col < COLS; ++col) {
+void Board::Clear()
+{
+    for (int row = 0; row < ROWS; ++row)
+    {
+        for (int col = 0; col < COLS; ++col)
+        {
             grid[row][col] = BallColor::EMPTY;
         }
     }
 }
 
-BallColor Board::GetCell(int row, int col) const {
-    if (IsValidCoordinate(row, col)) {
+BallColor Board::GetCell(int row, int col) const
+{
+    if (IsValidCoordinate(row, col))
+    {
         return grid[row][col];
     }
 
     return BallColor::INVALID;
 }
 
-bool Board::SetCell(int row, int col, BallColor color) {
-    if (!IsValidCoordinate(row, col)) {
+bool Board::SetCell(int row, int col, BallColor color)
+{
+    if (!IsValidCoordinate(row, col))
+    {
         return false;
     }
 
@@ -174,57 +262,71 @@ bool Board::SetCell(int row, int col, BallColor color) {
         color != BallColor::BLUE &&
         color != BallColor::GREEN &&
         color != BallColor::YELLOW &&
-        color != BallColor::PURPLE) {
+        color != BallColor::PURPLE)
+    {
         return false;
     }
 
     grid[row][col] = color;
+
     return true;
 }
 
-void Board::Initialize(int rowsToFill) {
+void Board::Initialize(int rowsToFill)
+{
     Clear();
 
     std::random_device rd;
     std::mt19937 gen(rd());
     std::uniform_int_distribution<> colorDist(1, 5);
 
-    for (int row = 0; row < rowsToFill && row < ROWS; ++row) {
-        for (int col = 0; col < COLS; ++col) {
+    for (int row = 0; row < rowsToFill && row < ROWS; ++row)
+    {
+        for (int col = 0; col < COLS; ++col)
+        {
             grid[row][col] = static_cast<BallColor>(colorDist(gen));
         }
     }
 }
 
-void Board::Draw() const {
+// Отрисовка игрового поля с цветными буквами.
+void Board::Draw() const
+{
     std::cout << "  ";
 
-    for (int col = 0; col < COLS; ++col) {
+    for (int col = 0; col < COLS; ++col)
+    {
         std::cout << "--";
     }
 
     std::cout << "-\n";
 
-    for (int row = 0; row < ROWS; ++row) {
-        if (row % 2 != 0) {
+    for (int row = 0; row < ROWS; ++row)
+    {
+        // Смещение нечётных строк.
+        if (row % 2 != 0)
+        {
             std::cout << " ";
         }
 
         std::cout << "|";
 
-        for (int col = 0; col < COLS; ++col) {
-            char symbol = '.';
+        for (int col = 0; col < COLS; ++col)
+        {
+            BallColor color = grid[row][col];
 
-            switch (grid[row][col]) {
-            case BallColor::RED: symbol = 'R'; break;
-            case BallColor::BLUE: symbol = 'B'; break;
-            case BallColor::GREEN: symbol = 'G'; break;
-            case BallColor::YELLOW: symbol = 'Y'; break;
-            case BallColor::PURPLE: symbol = 'P'; break;
-            default: symbol = '.'; break;
+            char symbol = GetBallSymbol(color);
+
+            if (color == BallColor::EMPTY)
+            {
+                std::cout << symbol << " ";
             }
-
-            std::cout << symbol << " ";
+            else
+            {
+                std::cout << GetBallColorCode(color)
+                          << symbol
+                          << "\033[0m ";
+            }
         }
 
         std::cout << "|\n";
@@ -232,17 +334,22 @@ void Board::Draw() const {
 
     std::cout << "  ";
 
-    for (int col = 0; col < COLS; ++col) {
+    for (int col = 0; col < COLS; ++col)
+    {
         std::cout << "--";
     }
 
     std::cout << "-\n";
 }
 
-bool Board::isEmpty() const {
-    for (int row = 0; row < ROWS; ++row) {
-        for (int col = 0; col < COLS; ++col) {
-            if (grid[row][col] != BallColor::EMPTY) {
+bool Board::isEmpty() const
+{
+    for (int row = 0; row < ROWS; ++row)
+    {
+        for (int col = 0; col < COLS; ++col)
+        {
+            if (grid[row][col] != BallColor::EMPTY)
+            {
                 return false;
             }
         }
@@ -251,9 +358,12 @@ bool Board::isEmpty() const {
     return true;
 }
 
-bool Board::bottomReached() const {
-    for (int col = 0; col < COLS; ++col) {
-        if (grid[ROWS - 1][col] != BallColor::EMPTY) {
+bool Board::bottomReached() const
+{
+    for (int col = 0; col < COLS; ++col)
+    {
+        if (grid[ROWS - 1][col] != BallColor::EMPTY)
+        {
             return true;
         }
     }
@@ -261,11 +371,13 @@ bool Board::bottomReached() const {
     return false;
 }
 
-NeighborList Board::GetNeighbors(int row, int col) const {
+NeighborList Board::GetNeighbors(int row, int col) const
+{
     NeighborList neighbors;
     neighbors.count = 0;
 
-    if (!IsValidCoordinate(row, col)) {
+    if (!IsValidCoordinate(row, col))
+    {
         return neighbors;
     }
 
@@ -281,7 +393,8 @@ NeighborList Board::GetNeighbors(int row, int col) const {
         {1, 0}, {1, 1}
     };
 
-    for (int i = 0; i < 6; ++i) {
+    for (int i = 0; i < 6; ++i)
+    {
         int dRow = (row % 2 == 0)
             ? offsetsEven[i][0]
             : offsetsOdd[i][0];
@@ -293,7 +406,8 @@ NeighborList Board::GetNeighbors(int row, int col) const {
         int nRow = row + dRow;
         int nCol = col + dCol;
 
-        if (IsValidCoordinate(nRow, nCol)) {
+        if (IsValidCoordinate(nRow, nCol))
+        {
             neighbors.points[neighbors.count] = {nRow, nCol};
             neighbors.count++;
         }
@@ -302,12 +416,14 @@ NeighborList Board::GetNeighbors(int row, int col) const {
     return neighbors;
 }
 
-PointList Board::FindMatches(int startRow, int startCol) const {
+PointList Board::FindMatches(int startRow, int startCol) const
+{
     PointList matches;
     matches.count = 0;
 
     if (!IsValidCoordinate(startRow, startCol) ||
-        grid[startRow][startCol] == BallColor::EMPTY) {
+        grid[startRow][startCol] == BallColor::EMPTY)
+    {
         return matches;
     }
 
@@ -322,18 +438,24 @@ PointList Board::FindMatches(int startRow, int startCol) const {
     queue[tail++] = {startRow, startCol};
     visited[startRow][startCol] = true;
 
-    while (head < tail) {
+    while (head < tail)
+    {
         Point current = queue[head++];
 
         matches.points[matches.count++] = current;
 
-        NeighborList neighbors = GetNeighbors(current.row, current.col);
+        NeighborList neighbors = GetNeighbors(
+            current.row,
+            current.col
+        );
 
-        for (int i = 0; i < neighbors.count; ++i) {
+        for (int i = 0; i < neighbors.count; ++i)
+        {
             Point n = neighbors.points[i];
 
             if (!visited[n.row][n.col] &&
-                grid[n.row][n.col] == targetColor) {
+                grid[n.row][n.col] == targetColor)
+            {
                 visited[n.row][n.col] = true;
                 queue[tail++] = n;
             }
@@ -343,16 +465,19 @@ PointList Board::FindMatches(int startRow, int startCol) const {
     return matches;
 }
 
-int Board::RemoveGroup(const PointList& group) {
-    if (group.count < 3) {
+int Board::RemoveGroup(const PointList& group)
+{
+    if (group.count < 3)
+    {
         return 0;
     }
 
-    for (int i = 0; i < group.count; ++i) {
+    for (int i = 0; i < group.count; ++i)
+    {
         if (IsValidCoordinate(
             group.points[i].row,
-            group.points[i].col)) {
-
+            group.points[i].col))
+        {
             grid[group.points[i].row][group.points[i].col] =
                 BallColor::EMPTY;
         }
@@ -361,45 +486,57 @@ int Board::RemoveGroup(const PointList& group) {
     return group.count;
 }
 
-int Board::DropFloatingBalls() {
+int Board::DropFloatingBalls()
+{
     bool connected[ROWS][COLS] = {};
     Point queue[ROWS * COLS];
 
     int head = 0;
     int tail = 0;
 
-    for (int col = 0; col < COLS; ++col) {
-        if (grid[0][col] != BallColor::EMPTY) {
+    // Находим все шары, соединённые с верхней строкой.
+    for (int col = 0; col < COLS; ++col)
+    {
+        if (grid[0][col] != BallColor::EMPTY)
+        {
             queue[tail++] = {0, col};
             connected[0][col] = true;
         }
     }
 
-    while (head < tail) {
+    // Поиск связанных шаров с помощью BFS.
+    while (head < tail)
+    {
         Point current = queue[head++];
 
-        NeighborList neighbors =
-            GetNeighbors(current.row, current.col);
+        NeighborList neighbors = GetNeighbors(
+            current.row,
+            current.col
+        );
 
-        for (int i = 0; i < neighbors.count; ++i) {
+        for (int i = 0; i < neighbors.count; ++i)
+        {
             Point n = neighbors.points[i];
 
             if (!connected[n.row][n.col] &&
-                grid[n.row][n.col] != BallColor::EMPTY) {
-
+                grid[n.row][n.col] != BallColor::EMPTY)
+            {
                 connected[n.row][n.col] = true;
                 queue[tail++] = n;
             }
         }
     }
 
+    // Удаляем все шары, не соединённые с верхней границей.
     int dropped = 0;
 
-    for (int row = 0; row < ROWS; ++row) {
-        for (int col = 0; col < COLS; ++col) {
+    for (int row = 0; row < ROWS; ++row)
+    {
+        for (int col = 0; col < COLS; ++col)
+        {
             if (grid[row][col] != BallColor::EMPTY &&
-                !connected[row][col]) {
-
+                !connected[row][col])
+            {
                 grid[row][col] = BallColor::EMPTY;
                 dropped++;
             }
@@ -409,9 +546,11 @@ int Board::DropFloatingBalls() {
     return dropped;
 }
 
-void Board::HandlePlacedBall(int row, int col, Score& score) {
+void Board::HandlePlacedBall(int row, int col, Score& score)
+{
     if (!IsValidCoordinate(row, col) ||
-        grid[row][col] == BallColor::EMPTY) {
+        grid[row][col] == BallColor::EMPTY)
+    {
         return;
     }
 
@@ -420,7 +559,8 @@ void Board::HandlePlacedBall(int row, int col, Score& score) {
     int matchedCount = 0;
     int droppedCount = 0;
 
-    if (matches.count >= 3) {
+    if (matches.count >= 3)
+    {
         matchedCount = RemoveGroup(matches);
         droppedCount = DropFloatingBalls();
     }
