@@ -1,4 +1,3 @@
-
 #include "Board.h"
 
 #include <cmath>
@@ -559,6 +558,7 @@ void Board::HandlePlacedBall(int row, int col, Score& score)
     int matchedCount = 0;
     int droppedCount = 0;
 
+    // Удаляем группу, если найдено три или больше шаров.
     if (matches.count >= 3)
     {
         matchedCount = RemoveGroup(matches);
