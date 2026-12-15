@@ -27,6 +27,11 @@ int main()
 {
     setlocale(LC_ALL, "");
 
+#ifdef _WIN32
+    SetConsoleCP(CP_UTF8);
+    SetConsoleOutputCP(CP_UTF8);
+#endif
+
     EnableConsoleColors();
 
     GameManager game;
