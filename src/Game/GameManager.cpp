@@ -27,7 +27,11 @@ void GameManager::showMenu() const
 int GameManager::getUserChoice() const
 {
     std::string input;
-    std::getline(std::cin, input);
+
+    if (!std::getline(std::cin, input))
+    {
+        return -1;
+    }
 
     if (input.length() == 1 &&
         input[0] >= '1' &&
@@ -44,7 +48,12 @@ void GameManager::changeName()
     std::cout << "Введите новое имя (до 20 символов): ";
 
     std::string newName;
-    std::getline(std::cin, newName);
+
+    if (!std::getline(std::cin, newName))
+    {
+        running = false;
+        return;
+    }
 
     size_t start = newName.find_first_not_of(" \t");
     size_t end = newName.find_last_not_of(" \t");
@@ -131,7 +140,6 @@ void GameManager::ShootProjectile()
             break;
         }
 
-        // Проверяем столкновение с другими шарами.
         if (board.HasCollision(x, y))
         {
             projectile.Stop();
@@ -158,8 +166,6 @@ void GameManager::ShootProjectile()
     std::cout << "Шар размещён в ячейке: "
               << placedRow << ", " << placedCol << "\n";
 
-    // Проверяем группы одинаковых шаров.
-    // Удаляем группы и начисляем очки.
     board.HandlePlacedBall(placedRow, placedCol, score);
 
     std::cout << "Выстрел завершён.\n";
@@ -182,8 +188,13 @@ void GameManager::playGameLoop()
             std::cout << "Выбор: ";
 
             std::string choice;
-            std::getline(std::cin, choice);
 
+            if (!std::getline(std::cin, choice))
+            {
+                running = false;
+                return;
+            }
+            
             if (choice == "1")
             {
                 paused = false;
@@ -192,11 +203,14 @@ void GameManager::playGameLoop()
             {
                 gameRunning = false;
             }
-
+            else
+            {
+                std::cout << "Некорректный ввод.\n";
+            }
+            
             continue;
         }
 
-        // Проверяем условия завершения игры.
         if (board.isEmpty())
         {
             std::cout << "\nПОБЕДА! Счет: "
@@ -241,8 +255,13 @@ void GameManager::playGameLoop()
         std::cout << "Команда: ";
 
         std::string input;
-        std::getline(std::cin, input);
 
+        if (!std::getline(std::cin, input))
+        {
+            running = false;
+            return;
+        }
+        
         if (input.empty())
         {
             continue;
@@ -321,6 +340,11 @@ void GameManager::run()
 
         switch (choice)
         {
+            case -1:
+            std::cout << "\nВвод завершён. Выход из игры.\n";
+            running = false;
+            break;
+            
         case 1:
             startGame();
             break;
