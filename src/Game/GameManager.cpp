@@ -1,9 +1,24 @@
+
 #include "GameManager.h"
 
 #include <iostream>
 #include <string>
 #include <algorithm>
 #include <cctype>
+
+// Преобразование числового значения цвета в букву.
+char GetColorLetter(int color)
+{
+    switch (color)
+    {
+        case 1: return 'R'; // Красный
+        case 2: return 'B'; // Синий
+        case 3: return 'G'; // Зелёный
+        case 4: return 'Y'; // Жёлтый
+        case 5: return 'P'; // Фиолетовый
+        default: return '?';
+    }
+}
 
 GameManager::GameManager()
     : playerName("Игрок"),
@@ -123,8 +138,7 @@ void GameManager::ShootProjectile()
 
         double x = projectile.GetX();
         double y = projectile.GetY();
-
-        // Проверяем достижение верхней границы.
+ // Проверяем достижение верхней границы.
         if (board.ReachedTop(y))
         {
             projectile.Stop();
@@ -140,6 +154,7 @@ void GameManager::ShootProjectile()
             break;
         }
 
+        // Проверяем столкновение с другими шарами.
         if (board.HasCollision(x, y))
         {
             projectile.Stop();
@@ -194,7 +209,7 @@ void GameManager::playGameLoop()
                 running = false;
                 return;
             }
-            
+
             if (choice == "1")
             {
                 paused = false;
@@ -207,13 +222,13 @@ void GameManager::playGameLoop()
             {
                 std::cout << "Некорректный ввод.\n";
             }
-            
+
             continue;
         }
-
+// Проверка победы.
         if (board.isEmpty())
         {
-            std::cout << "\nПОБЕДА! Счет: "
+            std::cout << "\nПОБЕДА! Счёт: "
                       << score.GetCurrentScore()
                       << "\nНажмите Enter...";
 
@@ -224,9 +239,10 @@ void GameManager::playGameLoop()
             continue;
         }
 
+// Проверка поражения.
         if (board.bottomReached())
         {
-            std::cout << "\nПОРАЖЕНИЕ. Счет: "
+            std::cout << "\nПОРАЖЕНИЕ. Счёт: "
                       << score.GetCurrentScore()
                       << "\nНажмите Enter...";
 
@@ -247,8 +263,10 @@ void GameManager::playGameLoop()
         std::cout << "Угол пушки: "
                   << shooter.GetAngle() << " градусов\n";
 
+        // Выводим букву вместо числового значения цвета.
         std::cout << "Следующий шар: "
-                  << shooter.GetCurrentColor() << "\n";
+                  << GetColorLetter(shooter.GetCurrentColor())
+                  << "\n";
 
         std::cout << "\n[A] Влево  [D] Вправо  [Space] Выстрел\n";
         std::cout << "[S] Сохранить  [P] Пауза  [M] Выйти\n";
@@ -261,7 +279,7 @@ void GameManager::playGameLoop()
             running = false;
             return;
         }
-        
+
         if (input.empty())
         {
             continue;
@@ -341,57 +359,57 @@ void GameManager::run()
         switch (choice)
         {
             case -1:
-            std::cout << "\nВвод завершён. Выход из игры.\n";
-            running = false;
-            break;
-            
-        case 1:
-            startGame();
-            break;
+                std::cout << "\nВвод завершён. Выход из игры.\n";
+                running = false;
+                break;
 
-        case 2:
-            changeName();
-            break;
+            case 1:
+                startGame();
+                break;
 
-        case 3:
-        {
-            double savedAngle;
-            int savedColor;
+            case 2:
+                changeName();
+                break;
 
-            if (SaveManager::Load(
-                "savegame.txt",
-                playerName,
-                score,
-                board,
-                savedAngle,
-                savedColor
-            ))
+            case 3:
             {
-                shooter.RestoreState(savedAngle, savedColor);
+                double savedAngle;
+                int savedColor;
 
-                std::cout << "Игра успешно загружена!\n";
-                continueGame();
+                if (SaveManager::Load(
+                    "savegame.txt",
+                    playerName,
+                    score,
+                    board,
+                    savedAngle,
+                    savedColor
+                ))
+                {
+                    shooter.RestoreState(savedAngle, savedColor);
+
+                    std::cout << "Игра успешно загружена!\n";
+                    continueGame();
+                }
+                else
+                {
+                    std::cout << "Не удалось загрузить игру "
+                              << "(файл не найден или повреждён).\n";
+                }
+
+                break;
             }
-            else
-            {
-                std::cout << "Не удалось загрузить игру "
-                          << "(файл не найден или поврежден).\n";
-            }
 
-            break;
-        }
+            case 4:
+                showRecords();
+                break;
 
-        case 4:
-            showRecords();
-            break;
+            case 5:
+                running = false;
+                break;
 
-        case 5:
-            running = false;
-            break;
-
-        default:
-            std::cout << "Некорректный ввод.\n";
-            break;
+            default:
+                std::cout << "Некорректный ввод.\n";
+                break;
         }
     }
 }
