@@ -1,4 +1,3 @@
-
 #include "GameManager.h"
 
 #include <iostream>
@@ -17,6 +16,20 @@ char GetColorLetter(int color)
         case 4: return 'Y'; // Жёлтый
         case 5: return 'P'; // Фиолетовый
         default: return '?';
+    }
+}
+
+// Получение ANSI-кода соответствующего цвета.
+const char* GetColorCode(int color)
+{
+    switch (color)
+    {
+        case 1: return "\033[91m"; // Красный
+        case 2: return "\033[94m"; // Синий
+        case 3: return "\033[92m"; // Зелёный
+        case 4: return "\033[93m"; // Жёлтый
+        case 5: return "\033[95m"; // Фиолетовый
+        default: return "\033[0m";
     }
 }
 
@@ -138,7 +151,8 @@ void GameManager::ShootProjectile()
 
         double x = projectile.GetX();
         double y = projectile.GetY();
- // Проверяем достижение верхней границы.
+
+        // Проверяем достижение верхней границы.
         if (board.ReachedTop(y))
         {
             projectile.Stop();
@@ -225,7 +239,8 @@ void GameManager::playGameLoop()
 
             continue;
         }
-// Проверка победы.
+
+        // Проверка победы.
         if (board.isEmpty())
         {
             std::cout << "\nПОБЕДА! Счёт: "
@@ -239,7 +254,7 @@ void GameManager::playGameLoop()
             continue;
         }
 
-// Проверка поражения.
+        // Проверка поражения.
         if (board.bottomReached())
         {
             std::cout << "\nПОРАЖЕНИЕ. Счёт: "
@@ -263,10 +278,13 @@ void GameManager::playGameLoop()
         std::cout << "Угол пушки: "
                   << shooter.GetAngle() << " градусов\n";
 
-        // Выводим букву вместо числового значения цвета.
+        // Выводим следующий шар соответствующим цветом.
+        int nextColor = shooter.GetCurrentColor();
+
         std::cout << "Следующий шар: "
-                  << GetColorLetter(shooter.GetCurrentColor())
-                  << "\n";
+                  << GetColorCode(nextColor)
+                  << GetColorLetter(nextColor)
+                  << "\033[0m\n";
 
         std::cout << "\n[A] Влево  [D] Вправо  [Space] Выстрел\n";
         std::cout << "[S] Сохранить  [P] Пауза  [M] Выйти\n";
