@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <clocale>
 
@@ -6,15 +5,12 @@
 #include <windows.h>
 #endif
 
-#include "Board.h"
-#include "Score.h"
 #include "GameManager.h"
 
 void EnableConsoleColors()
 {
 #ifdef _WIN32
     HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
-
     DWORD mode = 0;
 
     if (GetConsoleMode(console, &mode))
