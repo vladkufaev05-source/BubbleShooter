@@ -1,6 +1,9 @@
 #include <clocale>
 
 #ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <windows.h>
 #endif
 
@@ -10,11 +13,12 @@ namespace
 {
     void InitializeConsole()
     {
-        std::setlocale(LC_ALL, "");
-
 #ifdef _WIN32
-        SetConsoleCP(CP_UTF8);
         SetConsoleOutputCP(CP_UTF8);
+        SetConsoleCP(CP_UTF8);
+
+
+        std::setlocale(LC_CTYPE, ".UTF-8");
 
         HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
 
@@ -32,6 +36,8 @@ namespace
                 mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING
             );
         }
+#else
+        std::setlocale(LC_CTYPE, "");
 #endif
     }
 }
