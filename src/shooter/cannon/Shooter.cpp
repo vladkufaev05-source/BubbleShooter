@@ -23,13 +23,14 @@ void Shooter::Aim(int direction)
 {
     if (direction == -1)
     {
-        angle -= ROTATION_STEP;
+        angle += ROTATION_STEP;
     }
     else if (direction == 1)
     {
-        angle += ROTATION_STEP;
+        angle -= ROTATION_STEP;
     }
 
+    // Ограничиваем минимальный угол.
     if (angle < MIN_ANGLE)
     {
         angle = MIN_ANGLE;
@@ -43,7 +44,7 @@ void Shooter::Aim(int direction)
 
 Projectile Shooter::Shoot()
 {
-    // Создаём снаряд с текущим цветом.
+
     Projectile projectile(
         positionX,
         positionY,
@@ -52,7 +53,7 @@ Projectile Shooter::Shoot()
         currentColor
     );
 
-    // Генерируем цвет следующего шара.
+
     currentColor = GenerateRandomColor();
 
     return projectile;
